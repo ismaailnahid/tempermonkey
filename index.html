@@ -1,1 +1,529 @@
+<!DOCTYPE html>
+<html lang="bn">
 
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Export Name Beautifier</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', 'Noto Sans Bengali', sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      color: #e2e8f0;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 720px;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid #334155;
+      border-radius: 20px;
+      padding: 32px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(10px);
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      margin-bottom: 6px;
+      background: linear-gradient(90deg, #38bdf8, #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      font-size: 0.85rem;
+      color: #94a3b8;
+      margin-bottom: 24px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    textarea,
+    input[type="text"] {
+      width: 100%;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 14px 16px;
+      color: #f1f5f9;
+      font-size: 0.95rem;
+      font-family: 'Consolas', monospace;
+      resize: vertical;
+      transition: border 0.2s, box-shadow 0.2s;
+    }
+
+    textarea:focus,
+    input:focus {
+      outline: none;
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+    }
+
+    textarea {
+      min-height: 80px;
+    }
+
+    .row {
+      margin-bottom: 20px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      flex: 1;
+      min-width: 140px;
+      padding: 14px 20px;
+      border: none;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s, opacity 0.2s;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      color: #fff;
+      box-shadow: 0 6px 20px rgba(56, 189, 248, 0.35);
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 8px 26px rgba(56, 189, 248, 0.5);
+    }
+
+    .btn-secondary {
+      background: #334155;
+      color: #e2e8f0;
+    }
+
+    .btn-secondary:hover {
+      background: #475569;
+    }
+
+    .result-box {
+      margin-top: 24px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 20px;
+      display: none;
+    }
+
+    .result-box.show {
+      display: block;
+      animation: fadeIn 0.35s ease;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .result-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #64748b;
+      margin-bottom: 10px;
+    }
+
+    .result-name {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #38bdf8;
+      word-break: break-word;
+      line-height: 1.5;
+      font-family: 'Consolas', monospace;
+      background: rgba(56, 189, 248, 0.08);
+      padding: 12px 14px;
+      border-radius: 10px;
+      border-left: 3px solid #38bdf8;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .meta-item {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .meta-item .k {
+      font-size: 0.7rem;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .meta-item .v {
+      font-size: 0.9rem;
+      color: #f1f5f9;
+      font-weight: 600;
+      margin-top: 3px;
+      word-break: break-word;
+    }
+
+    .copy-btn {
+      margin-top: 16px;
+      width: 100%;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.35);
+    }
+
+    .copy-btn:hover {
+      box-shadow: 0 8px 26px rgba(16, 185, 129, 0.5);
+    }
+
+    .error {
+      color: #f87171;
+      font-size: 0.85rem;
+      margin-top: 8px;
+    }
+
+    /* Radio টগল */
+    .toggle-group {
+      display: flex;
+      gap: 12px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 6px;
+    }
+
+    .toggle-group input[type="radio"] {
+      display: none;
+    }
+
+    .toggle-group label {
+      flex: 1;
+      margin: 0;
+      text-align: center;
+      padding: 12px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #94a3b8;
+      transition: background 0.2s, color 0.2s;
+      user-select: none;
+    }
+
+    .toggle-group input[type="radio"]:checked+label {
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.35);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>🏷️ Export Name Beautifier</h1>
+    <p class="subtitle">Tampermonkey / ব্রাউজার এক্সপোর্টের ফাইলনেম পেস্ট করুন — ছোট, সুন্দর নাম পেয়ে যান।</p>
+
+    <div class="row">
+      <label for="rawInput">Raw Export Name / Filename</label>
+      <textarea id="rawInput" placeholder="যেমন: backup-firefox-2026-12-25T20-51-02-797Z"></textarea>
+    </div>
+
+    <div class="row">
+      <label>ডিভাইস টাইপ</label>
+      <div class="toggle-group">
+        <input type="radio" id="typePhone" name="deviceType" value="phone" checked>
+        <label for="typePhone">📱 Phone</label>
+        <input type="radio" id="typeLaptop" name="deviceType" value="laptop">
+        <label for="typeLaptop">💻 Laptop</label>
+      </div>
+    </div>
+
+    <div class="row" id="deviceNameRow">
+      <label for="deviceInput">ডিভাইসের নাম (ঐচ্ছিক)</label>
+      <input type="text" id="deviceInput" placeholder="যেমন: Redmi Note 15 5G">
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-primary" onclick="beautify()">✨ Beautify</button>
+      <button class="btn-secondary" onclick="clearAll()">🗑️ Clear</button>
+    </div>
+
+    <div id="errorMsg" class="error"></div>
+
+    <div id="resultBox" class="result-box">
+      <div class="result-label">Beautified Name</div>
+      <div id="resultName" class="result-name"></div>
+      <div class="meta-grid" id="metaGrid"></div>
+      <button class="copy-btn" onclick="copyResult()">📋 Copy Beautified Name</button>
+    </div>
+  </div>
+
+  <script>
+    const rawInput = document.getElementById('rawInput');
+    const deviceInput = document.getElementById('deviceInput');
+    const deviceNameRow = document.getElementById('deviceNameRow');
+    const resultBox = document.getElementById('resultBox');
+    const resultName = document.getElementById('resultName');
+    const metaGrid = document.getElementById('metaGrid');
+    const errorMsg = document.getElementById('errorMsg');
+
+    const DEVICE_PATTERNS = [
+      { regex: /firefox/i, label: 'Firefox' },
+      { regex: /chrome/i, label: 'Chrome' },
+      { regex: /edge/i, label: 'Edge' },
+      { regex: /safari/i, label: 'Safari' },
+      { regex: /opera/i, label: 'Opera' },
+      { regex: /brave/i, label: 'Brave' },
+      { regex: /redmi[\s_-]*note[\s_-]*15[\s_-]*5g/i, label: 'Redmi Note 15 5G' },
+      { regex: /redmi[\s_-]*note/i, label: 'Redmi Note' },
+      { regex: /redmi/i, label: 'Redmi' },
+      { regex: /dell[\s_-]*latitude[\s_-]*e5450/i, label: 'Dell Latitude E5450' },
+      { regex: /dell[\s_-]*latitude/i, label: 'Dell Latitude' },
+      { regex: /dell/i, label: 'Dell' },
+      { regex: /samsung/i, label: 'Samsung' },
+      { regex: /xiaomi/i, label: 'Xiaomi' },
+      { regex: /oneplus/i, label: 'OnePlus' },
+      { regex: /realme/i, label: 'Realme' },
+      { regex: /hp[\s_-]*laptop/i, label: 'HP Laptop' },
+      { regex: /lenovo/i, label: 'Lenovo' }
+    ];
+
+    const DEVICE_ALIAS = {
+      'Redmi Note 15 5G': 'RN15',
+      'Redmi Note': 'RN',
+      'Redmi': 'RN',
+      'Dell Latitude E5450': 'DELL',
+      'Dell Latitude': 'DELL',
+      'Dell': 'DELL'
+    };
+
+    function shortDevice(name) {
+      if (!name) return name;
+      return DEVICE_ALIAS[name] || name;
+    }
+
+    function getSelectedType() {
+      return document.querySelector('input[name="deviceType"]:checked').value;
+    }
+
+    // টাইপ অনুযায়ী ডিফল্ট ডিভাইস নাম
+    function defaultDeviceForType(type) {
+      return type === 'laptop' ? 'Dell Latitude E5450' : 'Redmi Note 15 5G';
+    }
+
+    // টাইপ বদলালে placeholder ও ইনপুট আপডেট
+    function onTypeChange() {
+      const type = getSelectedType();
+      if (type === 'laptop') {
+        deviceInput.placeholder = 'যেমন: Dell Latitude E5450';
+        if (!deviceInput.value || deviceInput.value === 'Redmi Note 15 5G') {
+          deviceInput.value = 'Dell Latitude E5450';
+        }
+      } else {
+        deviceInput.placeholder = 'যেমন: Redmi Note 15 5G';
+        if (!deviceInput.value || deviceInput.value === 'Dell Latitude E5450') {
+          deviceInput.value = 'Redmi Note 15 5G';
+        }
+      }
+      beautify();
+    }
+
+    document.querySelectorAll('input[name="deviceType"]').forEach(r => {
+      r.addEventListener('change', onTypeChange);
+    });
+
+    function parseExportName(raw, customDevice) {
+      let name = raw.trim().replace(/\.(zip|json|txt|bak)$/i, '');
+      if (!name) return null;
+
+      const tsRegex = /(\d{4})-(\d{2})-(\d{2})T(\d{2})-(\d{2})-(\d{2})(?:-(\d{3}))?Z?/;
+      const tsMatch = name.match(tsRegex);
+
+      let dateObj = null;
+      if (tsMatch) {
+        const [, Y, M, D, h, m, s, ms] = tsMatch;
+        dateObj = new Date(Date.UTC(+Y, +M - 1, +D, +h, +m, +s, +(ms || 0)));
+      }
+
+      let base = name.replace(tsRegex, '').replace(/[-_]+$/g, '').replace(/^[-_]+/g, '');
+
+      let device = customDevice ? customDevice.trim() : null;
+      if (!device) {
+        for (const p of DEVICE_PATTERNS) {
+          if (p.regex.test(name)) { device = p.label; break; }
+        }
+      }
+
+      let source = null;
+      for (const p of DEVICE_PATTERNS.slice(0, 6)) {
+        if (p.regex.test(name)) { source = p.label; break; }
+      }
+
+      if (source && device && source.toLowerCase() === device.toLowerCase()) {
+        source = null;
+      }
+
+      let cleanBase = base
+        .replace(/[-_]+/g, ' ')
+        .replace(/\b(backup|export|tampermonkey|script|scripts)\b/gi, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      const removeWords = [];
+      if (device) removeWords.push(...device.split(/\s+/));
+      if (source) removeWords.push(...source.split(/\s+/));
+      if (removeWords.length) {
+        const re = new RegExp('\\b(' + removeWords.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')\\b', 'gi');
+        cleanBase = cleanBase.replace(re, '').replace(/\s+/g, ' ').trim();
+      }
+
+      return { dateObj, device, source, cleanBase, raw: name };
+    }
+
+    function formatShort(d) {
+      if (!d) return null;
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const day = String(d.getUTCDate()).padStart(2, '0');
+      const mon = months[d.getUTCMonth()];
+      const year = String(d.getUTCFullYear()).slice(-2);
+      let hh = d.getUTCHours();
+      const mm = String(d.getUTCMinutes()).padStart(2, '0');
+      const ampm = hh >= 12 ? 'PM' : 'AM';
+      hh = hh % 12 || 12;
+      return `${hh}:${mm} ${ampm} · ${day} ${mon} ${year}`;
+    }
+
+    function beautify() {
+      errorMsg.textContent = '';
+      const raw = rawInput.value;
+      const customDevice = deviceInput.value;
+      const type = getSelectedType();
+
+      if (!raw.trim()) {
+        errorMsg.textContent = '⚠️ অনুগ্রহ করে একটি export name পেস্ট করুন।';
+        resultBox.classList.remove('show');
+        return;
+      }
+
+      const parsed = parseExportName(raw, customDevice);
+      if (!parsed) {
+        errorMsg.textContent = '⚠️ নামটি পড়া যায়নি। সঠিক ফরম্যাটে দিন।';
+        resultBox.classList.remove('show');
+        return;
+      }
+
+      const { dateObj, device, source, cleanBase } = parsed;
+
+      // টাইপ অনুযায়ী ডিভাইস নির্ধারণ
+      let finalDevice = device || defaultDeviceForType(type);
+      // টাইপ ভুল হলে ঠিক করি
+      if (type === 'phone' && /dell/i.test(finalDevice)) finalDevice = defaultDeviceForType('phone');
+      if (type === 'laptop' && /redmi/i.test(finalDevice)) finalDevice = defaultDeviceForType('laptop');
+
+      const parts = [];
+      if (finalDevice) parts.push(shortDevice(finalDevice));
+      if (source) parts.push(source);
+      if (cleanBase) parts.push(cleanBase);
+      if (dateObj) parts.push(formatShort(dateObj));
+
+      const beautified = parts.length ? parts.join(' · ') : parsed.raw;
+      resultName.textContent = beautified;
+
+      metaGrid.innerHTML = '';
+      const meta = [
+        { k: 'Type', v: type === 'laptop' ? '💻 Laptop' : '📱 Phone' },
+        { k: 'Device', v: finalDevice ? `${shortDevice(finalDevice)} (${finalDevice})` : 'অজানা' },
+        { k: 'Source', v: source || '—' },
+        { k: 'Date/Time', v: dateObj ? formatShort(dateObj) : '—' },
+        { k: 'Extra', v: cleanBase || '—' }
+      ];
+      meta.forEach(m => {
+        const div = document.createElement('div');
+        div.className = 'meta-item';
+        div.innerHTML = `<div class="k">${m.k}</div><div class="v">${escapeHtml(m.v)}</div>`;
+        metaGrid.appendChild(div);
+      });
+
+      resultBox.classList.add('show');
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    function copyResult() {
+      const text = resultName.textContent;
+      if (!text) return;
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = document.querySelector('.copy-btn');
+        const old = btn.textContent;
+        btn.textContent = '✅ Copied!';
+        setTimeout(() => btn.textContent = old, 1500);
+      }).catch(() => {
+        errorMsg.textContent = '⚠️ কপি করা যায়নি। ম্যানুয়ালি সিলেক্ট করুন।';
+      });
+    }
+
+    function clearAll() {
+      rawInput.value = '';
+      deviceInput.value = defaultDeviceForType(getSelectedType());
+      resultBox.classList.remove('show');
+      errorMsg.textContent = '';
+      rawInput.focus();
+    }
+
+    rawInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        beautify();
+      }
+    });
+
+    // প্রাথমিক ভ্যালু
+    rawInput.value = 'backup-firefox-2026-12-25T20-51-02-797Z';
+    deviceInput.value = 'Redmi Note 15 5G';
+    beautify();
+  </script>
+</body>
+
+</html>
